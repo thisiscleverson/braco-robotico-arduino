@@ -7,13 +7,13 @@ SoftwareSerial bluetooth = SoftwareSerial(2, 3);
 Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver();
 
 
-void writeServos(int posicao, int tempo);
+void writeServos(int nServo, int position);
 void beginServos();
 
 // posições inicias do servos
 int pos1 = 0;
-int pos2 = 0;
-int pos3 = 0;
+int pos2 = 80;
+int pos3 = 20;
 int pos4 = 0;
 
 // servos motores
@@ -21,6 +21,8 @@ unsigned int servo1 = 1;
 unsigned int servo2 = 2;
 unsigned int servo3 = 3;
 unsigned int servo4 = 4;
+
+byte range = 30;
 
 void setup() {
   Serial.begin(9600);
@@ -37,50 +39,52 @@ void loop() {
     Serial.println(r); // imprimir os dados recebidos do bluetooth
 
     switch(r){
-      case 70: // L - UP   
-        pos1 = pos1 + 10;
+      case 82: // giro  
+        pos1 = pos1 + range;
 			  if(pos1 > 180) pos1 = 180;
         writeServos(servo1, pos1);
+        delay(50);
       break;
 
-      case 66: // L - down
-        pos1 = pos1 - 10;
-			if(pos1 < 0) pos1 = 0;
+      case 76: // giro
+        pos1 = pos1 - range;
+			  if(pos1 < 0) pos1 = 0;
         writeServos(servo1, pos1);
+        delay(50);
       break;
 
-      case 76: // L-  left
-        pos2 = pos2 + 10;
+      case 70: // antebraço
+        pos2 = pos2 + range;
 			  if(pos2 > 180) pos2 = 180;
         writeServos(servo2, pos2);
       break;
 
-      case 82: // L - right
-        pos2 = pos2 - 10;
-			  if(pos2 < 0) pos2 = 0;
+      case 66: // antebraço
+        pos2 = pos2 - range;
+			  if(pos2 < 80) pos2 = 80;
         writeServos(servo2, pos2);
       break;
 
-      case 85: // R - UP 
-        pos3 = pos3 + 10;
-			  if(pos3 > 180) pos3 = 180;
+      case 88: // braco 
+        pos3 = pos3 + range;
+			  if(pos3 > 100) pos3 = 100;
         writeServos(servo3, pos3);
       break;
 
-      case 68: // R = down
-        pos3 = pos3 - 10;
+      case 84: // braco
+        pos3 = pos3 - range;
 			  if(pos3 < 0) pos3 = 0;
         writeServos(servo3, pos3);
       break;
 
-      case 65: // R = left
-        pos4 = pos4 + 10;
-			  if(pos4 > 180) pos4 = 180;
+      case 83: // guarra
+        pos4 = pos4 + range;
+			  if(pos4 > 90) pos4 = 90;
         writeServos(servo4, pos4);
       break;
 
-      case 67: // R = down
-        pos4 = pos4 - 10;
+      case 67: // guarra
+        pos4 = pos4 - range;
 			if(pos4 < 0) pos4 = 0;
         writeServos(servo4, pos4);
       break;
@@ -91,11 +95,11 @@ void loop() {
 
 
 // nServo = indentificador do servo mortor
-void writeServos(int nServo, int posicao) {
-  #define SERVOMIN  205 // VALOR PARA UM PULSO MAIOR QUE 1 mS
-  #define SERVOMAX  409 // VALOR PARA UM PULSO MENOR QUE 2 mS
+void writeServos(int nServo, int position) {
+  #define SERVOMIN  150 // VALOR PARA UM PULSO MAIOR QUE 1 mS
+  #define SERVOMAX  600 // VALOR PARA UM PULSO MENOR QUE 2 mS
 
-  int pos = map (posicao , 0 , 180 , SERVOMIN, SERVOMAX);
+  int pos = map (position , 0 , 180 , SERVOMIN, SERVOMAX);
   pwm.setPWM(nServo , 0, pos);
 }
 
